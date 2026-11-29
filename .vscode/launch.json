@@ -1,0 +1,39 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Launch Application",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/build-Debug/bin/${input:targetApp}",
+            "cwd": "${workspaceFolder}/build-Debug/bin",
+            "console": "integratedTerminal",
+
+            "windows": {
+                "type": "cppvsdbg",
+                "program": "${workspaceFolder}\\build-Debug\\bin\\${input:targetApp}.exe",
+                "cwd": "${workspaceFolder}\\build-Debug\\bin"
+            },
+
+            "preLaunchTask": "CMake: build Debug (F5)"
+        }
+    ],
+    "inputs": [
+        {
+            "id": "targetApp",
+            "type": "pickString",
+            "description": "Select application to launch:",
+            "options": [
+                {
+                    "label": "Editor",
+                    "value": "Editor"
+                },
+                {
+                    "label": "Sandbox",
+                    "value": "Sandbox"
+                }
+            ],
+            "default": "Editor"
+        }
+    ]
+}

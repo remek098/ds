@@ -1,0 +1,44 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "type": "shell",
+            "label": "CMake: build",
+            "command": "chmod +x build-${input:buildType}.sh && ./build-${input:buildType}.sh",
+            "windows": {
+                "command": "powershell -ExecutionPolicy Bypass -File \"${workspaceFolder}/build-${input:buildType}.ps1\""
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": ["$msCompile", "$gcc"]
+        },
+        {
+            "type": "shell",
+            "label": "CMake: build Debug (F5)",
+            "command": "chmod +x build-Debug.sh && ./build-Debug.sh",
+            "windows": {
+                "command": "powershell -ExecutionPolicy Bypass -File \"${workspaceFolder}/build-Debug.ps1\""
+            },
+            "group": "build",
+            "problemMatcher": ["$msCompile", "$gcc"]
+        },
+        {
+            "type": "shell",
+            "label": "CMake: Clean",
+            "command": "cmake --build \"${workspaceFolder}/build-${input:buildType}\" --target clean",
+            "group": "none",
+            "problemMatcher": []
+        }
+    ],
+    "inputs": [
+        {
+            "id": "buildType",
+            "type": "pickString",
+            "description": "Select configuration:",
+            "options": ["Debug", "Release"],
+            "default": "Debug"
+        }
+    ]
+}
