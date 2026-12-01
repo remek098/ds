@@ -23,11 +23,6 @@ set(ASSIMP_BUILD_ASSIMP_TOOLS OFF CACHE BOOL "" FORCE)
 set(ASSIMP_BUILD_SAMPLES OFF CACHE BOOL "" FORCE)
 set(ASSIMP_INSTALL OFF CACHE BOOL "" FORCE)
 set(ASSIMP_NO_EXPORT ON CACHE BOOL "" FORCE)
-# Optional: disable all importers first, then enable only what you need (e.g., glTF, FBX, OBJ)
-# set(ASSIMP_BUILD_ALL_IMPORTERS_BY_DEFAULT OFF CACHE BOOL "" FORCE)
-# set(ASSIMP_BUILD_GLTF_IMPORTER ON CACHE BOOL "" FORCE)
-# set(ASSIMP_BUILD_FBX_IMPORTER ON CACHE BOOL "" FORCE)
-# set(ASSIMP_BUILD_OBJ_IMPORTER ON CACHE BOOL "" FORCE)
 add_subdirectory(vendor/assimp EXCLUDE_FROM_ALL)
 
 # --- 3. Configure Dear ImGui (No native CMakeLists, so define a target) ---

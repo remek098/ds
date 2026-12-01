@@ -20,4 +20,5 @@ main(int argc, char *argv[]) {
     ds::Log::Warn("All worker threads finished.");
     ds::Log::Shutdown();
     return 0;
+
 }
