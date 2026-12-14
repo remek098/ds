@@ -141,7 +141,7 @@ set_window_caption(window_id id, const wchar_t *caption) {
 #endif
 }
 
-math::v4_u32
+math::v4u
 get_window_size(window_id id) {
     const window_info& info = get_window_from_id(id);
     return { static_cast<u32>(info.x),
@@ -314,7 +314,7 @@ window::set_caption(const wchar_t *caption) const {
     set_window_caption(id_, caption);
 }
 
-math::v4_u32
+math::v4u
 window::size() const {
     ASSERT(is_valid());
     return get_window_size(id_);
@@ -328,13 +328,13 @@ window::resize(u32 width, u32 height) const {
 
 u32
 window::width() const {
-    const math::v4_u32 s = size();
+    const math::v4u s = size();
     return s.z - s.x;
 }
 
 u32
 window::height() const {
-    const math::v4_u32 s = size();
+    const math::v4u s = size();
     return s.w - s.y;
 }
 

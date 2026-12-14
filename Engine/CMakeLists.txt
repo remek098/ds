@@ -3,6 +3,14 @@ file(GLOB_RECURSE ENGINE_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/*.h"
 )
 
+# Configure Flecs before adding the submodule subdirectory
+set(FLECS_STATIC OFF CACHE BOOL "" FORCE)
+set(FLECS_SHARED ON CACHE BOOL "" FORCE)
+set(FLECS_TESTS OFF CACHE BOOL "" FORCE)
+
+# Adjust path if /vendor/flecs is at the repo root vs. inside /Engine/vendor/flecs
+add_subdirectory("${CMAKE_SOURCE_DIR}/vendor/flecs" "${CMAKE_BINARY_DIR}/vendor/flecs")
+
 # Build Engine as a shared library (.dll on Windows, .so on Linux, .dylib on macOS)
 add_library(Engine SHARED ${ENGINE_SOURCES})
 
@@ -13,6 +21,7 @@ target_include_directories(Engine PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/vendor/sdl/include
     ${CMAKE_CURRENT_SOURCE_DIR}/vendor/assimp/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/vendor/flecs/include
 )
 
 if(WIN32)
@@ -29,6 +38,7 @@ target_link_libraries(Engine
     PUBLIC
         SDL3::SDL3
         imgui
+        flecs::flecs
     PRIVATE
         assimp::assimp
         spdlog::spdlog

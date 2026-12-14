@@ -39,7 +39,7 @@ class DS_API window {
 
     void                  *handle() const;
     void                   set_caption(const wchar_t *caption) const;
-    math::v4_u32           size() const;
+    math::v4u           size() const;
     void                   resize(u32 width, u32 height) const;
     u32                    width() const;
     u32                    height() const;

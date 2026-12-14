@@ -4,6 +4,7 @@
 #include "log.h"
 #include "common.h"
 #include "core/input/input_system.h"
+#include "core/entity/entity.h"
 
 namespace ds {
 DS_API void print_funny(const char *str);
