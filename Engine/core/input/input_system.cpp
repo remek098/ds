@@ -161,6 +161,7 @@ input_manager::handle_event(const SDL_Event& event) {
             bool is_pressed = (event.type == SDL_EVENT_KEY_DOWN);
             if (event.key.scancode < SDL_SCANCODE_COUNT) {
                 it->second.keyboard.current[event.key.scancode] = is_pressed;
+                // ds::Log::Info("Key {0} pressed: {1}", (u32)event.key.scancode, is_pressed);
             }
         }
         break;
@@ -174,6 +175,7 @@ input_manager::handle_event(const SDL_Event& event) {
             s32  btn        = event.button.button - 1; // SDL buttons start at 1
             if (btn >= 0 && btn < (u8)mouse_button::count) {
                 it->second.mouse.current[btn] = is_pressed;
+                // ds::Log::Info("Button {} pressed: {}", event.button.button, is_pressed);
             }
         }
         break;

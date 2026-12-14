@@ -29,7 +29,7 @@ struct input_system_state {
     mouse_state    mouse;
 };
 
-class input_manager {
+class DS_API input_manager {
   public:
     DISABLE_COPY_AND_MOVE(input_manager);
 

@@ -1,24 +1,11 @@
 #include "window.h"
+#include "core/input/input_system.h"
 #include <unordered_map>
 #include <vector>
 
 namespace ds::platform {
 
 namespace {
-
-struct window_info {
-    SDL_Window    *sdl_window{ nullptr };
-    SDL_WindowID   sdl_id{ 0 };
-    event_callback callback{ nullptr };
-    void          *userdata{ nullptr };
-    int32_t        x{ 0 };
-    int32_t        y{ 0 };
-    int32_t        width{ 1920 };
-    int32_t        height{ 1080 };
-    bool           is_fullscreen{ false };
-    bool           is_closed{ false };
-    bool           active{ false };
-};
 
 // Simple slot-based storage; replace with your custom free_list when ready
 std::vector<window_info>                   windows;
@@ -39,23 +26,6 @@ alloc_slot() {
     windows.emplace_back();
     windows[idx].active = true;
     return idx;
-}
-
-window_info&
-get_window_from_id(window_id id) {
-    const id::id_t idx = id::index(id);
-    ASSERT(idx < windows.size() && windows[idx].active && windows[idx].sdl_window != nullptr);
-    return windows[idx];
-}
-
-bool
-find_id_by_sdl_id(SDL_WindowID sdl_id, id::id_t& out_idx) {
-    const auto it = sdl_to_id.find(sdl_id);
-    if (it == sdl_to_id.end()) {
-        return false;
-    }
-    out_idx = it->second;
-    return true;
 }
 
 SDL_WindowID
@@ -187,6 +157,23 @@ is_window_closed(window_id id) {
 
 } // anonymous namespace
 
+window_info&
+get_window_from_id(window_id id) {
+    const id::id_t idx = id::index(id);
+    ASSERT(idx < windows.size() && windows[idx].active && windows[idx].sdl_window != nullptr);
+    return windows[idx];
+}
+
+bool
+find_id_by_sdl_id(SDL_WindowID sdl_id, id::id_t& out_idx) {
+    const auto it = sdl_to_id.find(sdl_id);
+    if (it == sdl_to_id.end()) {
+        return false;
+    }
+    out_idx = it->second;
+    return true;
+}
+
 window
 create_window(const window_init_info *const init_info /* = nullptr */) {
     ensure_sdl_initialized();
@@ -224,6 +211,7 @@ create_window(const window_init_info *const init_info /* = nullptr */) {
 
     const id::id_t slot = alloc_slot();
     window_info&   info = windows[slot];
+    info.id             = window_id{ slot };
     info.sdl_window     = sdl_win;
     info.sdl_id         = SDL_GetWindowID(sdl_win);
     info.callback       = init_info ? init_info->callback : nullptr;
@@ -238,8 +226,9 @@ create_window(const window_init_info *const init_info /* = nullptr */) {
 
     sdl_to_id[info.sdl_id] = slot;
 
-    ds::Log::Info("Window with id {} created.", slot);
-    return window{ window_id{ slot } };
+    DSInputManager.register_window(info.sdl_window);
+    ds::Log::Info("[Window {}] created.", slot);
+    return window{ info.id, info.sdl_id };
 }
 
 void
@@ -252,12 +241,43 @@ destroy_window(window_id id) {
         sdl_to_id.erase(info.sdl_id);
     }
     if (info.sdl_window) {
+        DSInputManager.unregister_window(info.sdl_window);
         SDL_DestroyWindow(info.sdl_window);
         info.sdl_window = nullptr;
+        info.id         = window_id{ id::invalid_id };
     }
     info.active = false;
     free_slots.push_back(idx);
-    ds::Log::Info("Window with id {} destroyed.", idx);
+    ds::Log::Info("[Window {}] destroyed.", idx);
+}
+
+size_t
+active_window_count() {
+    size_t count = 0;
+    for (const auto& info : windows) {
+        if (info.active && info.sdl_window != nullptr) {
+            ++count;
+        }
+    }
+    return count;
+}
+
+void
+cleanup_closed_windows() {
+    for (size_t i = 0; i < windows.size(); ++i) {
+        if (windows[i].active && windows[i].is_closed) {
+            destroy_window(windows[i].id);
+        }
+    }
+}
+
+void
+destroy_all_windows() {
+    for (size_t i = 0; i < windows.size(); ++i) {
+        if (windows[i].active) {
+            destroy_window(windows[i].id);
+        }
+    }
 }
 
 #if defined(_WIN32)
